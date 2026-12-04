@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: d3ae89872c7ad4b5b8ea55be84fbc5e5
+guid: a5b84f4ea9566457591cd593d26233ae
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Office_2
+    second: {fileID: 2100000, guid: 6cc34b5559a69489ab138b2c46acf554, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -54,7 +59,7 @@ ModelImporter:
     keepQuads: 0
     weldVertices: 1
     bakeAxisConversion: 0
-    preserveHierarchy: 1
+    preserveHierarchy: 0
     skinWeightsMode: 0
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
