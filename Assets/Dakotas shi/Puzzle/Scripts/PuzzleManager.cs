@@ -1,202 +1,237 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
-// The "brain" of the puzzle room.
-// - Holds the escape code and remembers which digits you've found
-// - Shows the code on screen (top-left), plus short messages
-// - Opens/closes on-screen puzzle panels and freezes the player while one is open
 public class PuzzleManager : MonoBehaviour
 {
-    public static PuzzleManager Instance { get; private set; }
-
-    [Header("The escape code (one number per puzzle, in order)")]
+    // the escape code, one number per puzzle
     public int[] code = { 3, 7, 1 };
 
-    [Header("UI (the builder fills these in)")]
+    // which numbers the player has found so far
+    private bool[] found;
+
+    // UI
     public Text codeHudText;
     public Text messageText;
     public GameObject notePanel;
     public Text noteText;
 
-    [Header("Player scripts to pause while a puzzle is open")]
-    [Tooltip("Leave empty and it auto-finds FirstPersonController, MouseLook and PuzzleInteractor")]
-    public Behaviour[] disableWhileOpen;
+    // the player's movement script (First Person Controller), turned off while a puzzle is open
+    // if you leave it empty it finds it on the object tagged "Player"
+    public MonoBehaviour playerMovement;
 
-    [Header("Sounds (all optional)")]
+    // sounds
     public AudioSource audioSource;
     public AudioClip digitFoundSound;
     public AudioClip wrongSound;
     public AudioClip clickSound;
 
-    bool[] found;
-    bool[] wasEnabled;
-    GameObject openPanel;
-    bool frozen;
-    Coroutine messageRoutine;
+    // other scripts
+    private PuzzleInteractor interactor;
+    private SawGameMaster gameMaster;
 
-    public bool IsPanelOpen => openPanel != null;
+    // which puzzle panel is open right now (null = none)
+    private GameObject openPanel;
+    private bool unfreezeNextFrame = false;
 
-    void Awake()
-    {
-        Instance = this;
-        found = new bool[code.Length];
-    }
+    // how long the message stays on screen
+    private float messageTimer = 0f;
 
     void Start()
     {
-        if (disableWhileOpen == null || disableWhileOpen.Length == 0)
-            AutoFindPlayerScripts();
+        found = new bool[code.Length];
 
-        if (notePanel != null) notePanel.SetActive(false);
-        if (messageText != null) messageText.text = "";
-        UpdateHud();
+        interactor = FindAnyObjectByType<PuzzleInteractor>();
+        gameMaster = FindAnyObjectByType<SawGameMaster>();
+
+        if (playerMovement == null)
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                playerMovement = player.GetComponent("FirstPersonController") as MonoBehaviour;
+            }
+        }
+
+        notePanel.SetActive(false);
+        messageText.text = "";
+        UpdateCodeText();
     }
 
     void Update()
     {
-        // Escape (or Tab) closes whatever puzzle is open
-        Keyboard kb = Keyboard.current;
-        if (kb != null && IsPanelOpen &&
-            (kb.escapeKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame))
+        // turn the player back on one frame after closing a panel
+        // (so the same Escape press doesn't also reach the player script)
+        if (unfreezeNextFrame)
+        {
+            unfreezeNextFrame = false;
+            FreezePlayer(false);
+        }
+
+        // Escape closes the open puzzle
+        if (openPanel != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             ClosePanel();
         }
-    }
 
-    // Finds the player's movement/look scripts by name, so this works
-    // no matter which player controller the group ends up using
-    void AutoFindPlayerScripts()
-    {
-        var list = new List<Behaviour>();
-        foreach (MonoBehaviour b in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        // hide the message when its time runs out
+        if (messageTimer > 0)
         {
-            string n = b.GetType().Name;
-            if (n == "FirstPersonController" || n == "MouseLook" || n == "PuzzleInteractor")
-                list.Add(b);
+            messageTimer -= Time.deltaTime;
+            if (messageTimer <= 0)
+            {
+                messageText.text = "";
+            }
         }
-        disableWhileOpen = list.ToArray();
     }
 
-    // ---------- Panels ----------
+    // ---------- opening and closing puzzles ----------
 
     public void OpenPanel(GameObject panel)
     {
-        if (panel == null) return;
-        if (IsPanelOpen) ClosePanel();
+        if (openPanel != null)
+        {
+            openPanel.SetActive(false);
+        }
 
         panel.SetActive(true);
         openPanel = panel;
-
-        // Freeze the player, but remember what was on so we only turn those back on
-        if (!frozen)
-        {
-            wasEnabled = new bool[disableWhileOpen.Length];
-            for (int i = 0; i < disableWhileOpen.Length; i++)
-            {
-                if (disableWhileOpen[i] == null) continue;
-                wasEnabled[i] = disableWhileOpen[i].enabled;
-                disableWhileOpen[i].enabled = false;
-            }
-            frozen = true;
-        }
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        unfreezeNextFrame = false;
+        FreezePlayer(true);
     }
 
     public void ClosePanel()
     {
-        if (!IsPanelOpen) return;
+        if (openPanel == null)
+        {
+            return;
+        }
 
         openPanel.SetActive(false);
         openPanel = null;
-
-        // Wait one frame before un-freezing the player. Otherwise the same Esc press
-        // that closed the panel also reaches the player script and unlocks the mouse again.
-        StartCoroutine(UnfreezeNextFrame(wasEnabled));
+        unfreezeNextFrame = true;
     }
 
-    IEnumerator UnfreezeNextFrame(bool[] states)
+    void FreezePlayer(bool freeze)
     {
-        yield return null;
-        if (IsPanelOpen) yield break; // another panel opened right away, stay frozen
-        frozen = false;
-
-        for (int i = 0; i < disableWhileOpen.Length; i++)
+        if (playerMovement != null)
         {
-            if (disableWhileOpen[i] != null && states != null && states[i])
-                disableWhileOpen[i].enabled = true;
+            playerMovement.enabled = !freeze;
+        }
+        if (interactor != null)
+        {
+            interactor.enabled = !freeze;
         }
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (freeze)
+        {
+            // show the mouse so you can click buttons
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     public void ShowNote(string text)
     {
-        if (noteText != null) noteText.text = text;
+        noteText.text = text;
         OpenPanel(notePanel);
     }
 
-    // ---------- The code ----------
+    // ---------- the code ----------
 
-    public void RevealDigit(int index)
+    public void RevealDigit(int number)
     {
-        if (index < 0 || index >= code.Length || found[index]) return;
+        if (number < 0 || number >= code.Length)
+        {
+            return;
+        }
+        if (found[number])
+        {
+            return;
+        }
 
-        found[index] = true;
-        UpdateHud();
+        found[number] = true;
+        UpdateCodeText();
         PlaySound(digitFoundSound);
-        ShowMessage("You found a number: " + code[index], 3f);
+        ShowMessage("You found a number: " + code[number], 3f);
     }
 
-    public bool IsCodeCorrect(string entered)
+    // true if what the player typed matches the code
+    public bool CheckCode(string typed)
     {
-        string real = "";
-        foreach (int d in code) real += d;
-        return entered == real;
-    }
-
-    void UpdateHud()
-    {
-        if (codeHudText == null) return;
-
-        string s = "CODE:  ";
+        string realCode = "";
         for (int i = 0; i < code.Length; i++)
-            s += (found[i] ? code[i].ToString() : "_") + "  ";
-        codeHudText.text = s;
+        {
+            realCode = realCode + code[i];
+        }
+        return typed == realCode;
     }
 
-    // ---------- Messages + sounds ----------
-
-    public void ShowMessage(string text, float duration = 2f)
+    void UpdateCodeText()
     {
-        if (messageText == null) return;
-        if (messageRoutine != null) StopCoroutine(messageRoutine);
-        messageRoutine = StartCoroutine(MessageRoutine(text, duration));
+        string text = "CODE:  ";
+        for (int i = 0; i < code.Length; i++)
+        {
+            if (found[i])
+            {
+                text = text + code[i] + "  ";
+            }
+            else
+            {
+                text = text + "_  ";
+            }
+        }
+        codeHudText.text = text;
     }
 
-    IEnumerator MessageRoutine(string text, float duration)
+    // ---------- messages, sounds, effects ----------
+
+    public void ShowMessage(string text, float seconds)
     {
         messageText.text = text;
-        yield return new WaitForSeconds(duration);
-        messageText.text = "";
-    }
-
-    // After clicking an on-screen button, Unity keeps it "selected", and then Enter/Space
-    // would press it again. This clears that.
-    public static void Deselect()
-    {
-        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        messageTimer = seconds;
     }
 
     public void PlaySound(AudioClip clip)
     {
         if (audioSource != null && clip != null)
+        {
             audioSource.PlayOneShot(clip);
+        }
+    }
+
+    // called by the keypad and buttons when the player gets it wrong
+    public void WrongAnswer()
+    {
+        PlaySound(wrongSound);
+        if (gameMaster != null)
+        {
+            gameMaster.WrongAnswer();
+        }
+    }
+
+    // called by the keypad when the door opens
+    public void Escaped()
+    {
+        if (gameMaster != null)
+        {
+            gameMaster.Escaped();
+        }
+    }
+
+    // after you click a UI button Unity keeps it "selected", so pressing Enter would click it again.
+    // this un-selects it
+    public void ClearButtonSelection()
+    {
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 }

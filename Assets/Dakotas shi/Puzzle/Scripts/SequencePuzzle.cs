@@ -1,48 +1,64 @@
 using UnityEngine;
-using UnityEngine.Events;
 
-// Press the buttons in the world in the right order to get a digit.
-// Wrong button = everything resets.
+// press the buttons on the wall in the right order to get a number
+// wrong button = start over
 public class SequencePuzzle : MonoBehaviour
 {
-    [Tooltip("Which digit of the code this gives you (0 = first)")]
+    // which number of the code this gives you (0 = first number)
     public int revealsDigit = 2;
 
-    [Tooltip("Drag the buttons in here in the CORRECT order")]
+    // drag the buttons in here in the RIGHT order
     public SequenceButton[] correctOrder;
 
-    public UnityEvent onSolved;
+    private int nextButton = 0; // which button in the order we're waiting for
+    private bool solved = false;
+    private PuzzleManager puzzleManager;
 
-    int progress;
-    bool solved;
-
-    public bool Solved => solved;
-
-    public void Press(SequenceButton button)
+    void Start()
     {
-        if (solved || correctOrder.Length == 0) return;
-        PuzzleManager pm = PuzzleManager.Instance;
+        puzzleManager = FindAnyObjectByType<PuzzleManager>();
+    }
 
-        if (button == correctOrder[progress])
+    public bool IsSolved()
+    {
+        return solved;
+    }
+
+    // the buttons call this when they get pressed
+    public void ButtonPressed(SequenceButton button)
+    {
+        if (solved)
         {
-            progress++;
-            button.Flash(Color.white);
-            pm.PlaySound(pm.clickSound);
+            return;
+        }
 
-            if (progress >= correctOrder.Length)
+        if (button == correctOrder[nextButton])
+        {
+            // right button
+            nextButton++;
+            button.Flash(Color.white);
+            puzzleManager.PlaySound(puzzleManager.clickSound);
+
+            if (nextButton == correctOrder.Length)
             {
                 solved = true;
-                foreach (SequenceButton b in correctOrder) b.SetColor(Color.green);
-                pm.RevealDigit(revealsDigit);
-                onSolved.Invoke();
+                for (int i = 0; i < correctOrder.Length; i++)
+                {
+                    correctOrder[i].SetColor(Color.green);
+                }
+                puzzleManager.RevealDigit(revealsDigit);
             }
         }
         else
         {
-            progress = 0;
-            foreach (SequenceButton b in correctOrder) b.Flash(Color.red);
-            pm.PlaySound(pm.wrongSound);
-            pm.ShowMessage("Wrong order. Start over.", 2f);
+            // wrong button, start over
+            nextButton = 0;
+            for (int i = 0; i < correctOrder.Length; i++)
+            {
+                correctOrder[i].Flash(Color.red);
+            }
+            puzzleManager.WrongAnswer();
+            puzzleManager.ShowMessage("Wrong order. Start over.", 2f);
         }
     }
 }

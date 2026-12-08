@@ -1,156 +1,192 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Events;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
-// The final lock. Opens an on-screen keypad; type the code and hit ENT.
-// You can click the buttons OR type with your number keys (Enter / Backspace work too).
-public class KeypadPuzzle : PuzzleInteractable
+// the final lock: a keypad on screen. type the code and press ENT
+// you can click the buttons or type with your number keys
+public class KeypadPuzzle : MonoBehaviour
 {
-    [Header("UI (the builder fills these in)")]
+    public string prompt = "Use keypad";
+
+    // UI
     public GameObject panel;
-    public Button[] digitButtons = new Button[10]; // slot 0 = the "0" button, slot 1 = "1", etc.
+    public Button[] digitButtons; // slot 0 = the "0" button, slot 1 = "1", and so on
     public Button clearButton;
     public Button enterButton;
     public Text displayText;
 
-    [Header("What happens when it's right")]
+    // what happens when the code is right
     public PuzzleDoor doorToOpen;
-    [Tooltip("Optional: scene to load after the door opens. Must be in Build Profiles. Leave blank to stay.")]
-    public string sceneToLoad = "";
+    public string sceneToLoad = ""; // leave empty to stay in this scene
     public float sceneLoadDelay = 3f;
-    public UnityEvent onSolved;
 
-    string entered = "";
-    bool solved;
-    bool busy;
+    private string typedCode = "";
+    private bool solved = false;
+    private bool showingWrong = false;
+    private PuzzleManager puzzleManager;
 
-    static readonly Key[] numberKeys =
+    void Start()
     {
-        Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
-        Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
-    };
-    static readonly Key[] numpadKeys =
-    {
-        Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4,
-        Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9
-    };
+        puzzleManager = FindAnyObjectByType<PuzzleManager>();
 
-    void Reset()
-    {
-        prompt = "Use keypad";
-    }
+        digitButtons[0].onClick.AddListener(Press0);
+        digitButtons[1].onClick.AddListener(Press1);
+        digitButtons[2].onClick.AddListener(Press2);
+        digitButtons[3].onClick.AddListener(Press3);
+        digitButtons[4].onClick.AddListener(Press4);
+        digitButtons[5].onClick.AddListener(Press5);
+        digitButtons[6].onClick.AddListener(Press6);
+        digitButtons[7].onClick.AddListener(Press7);
+        digitButtons[8].onClick.AddListener(Press8);
+        digitButtons[9].onClick.AddListener(Press9);
+        clearButton.onClick.AddListener(ClearCode);
+        enterButton.onClick.AddListener(SubmitCode);
 
-    void Awake()
-    {
-        for (int i = 0; i < digitButtons.Length; i++)
-        {
-            int digit = i;
-            if (digitButtons[i] != null)
-                digitButtons[i].onClick.AddListener(() => PressDigit(digit));
-        }
-        if (clearButton != null) clearButton.onClick.AddListener(Clear);
-        if (enterButton != null) enterButton.onClick.AddListener(Submit);
-        if (panel != null) panel.SetActive(false);
-    }
-
-    public override bool CanInteract => !solved;
-
-    public override void Interact()
-    {
-        entered = "";
-        Refresh();
-        PuzzleManager.Instance.OpenPanel(panel);
+        panel.SetActive(false);
     }
 
     void Update()
     {
-        // typing on the keyboard while the keypad is open
-        if (panel == null || !panel.activeSelf) return;
+        // typing with the keyboard, only while the keypad is open
+        if (!panel.activeSelf || Keyboard.current == null)
+        {
+            return;
+        }
+
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-
-        for (int d = 0; d < 10; d++)
-            if (kb[numberKeys[d]].wasPressedThisFrame || kb[numpadKeys[d]].wasPressedThisFrame)
-                PressDigit(d);
-
-        if (kb.backspaceKey.wasPressedThisFrame) Clear();
-        if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Submit();
+        if (kb.digit0Key.wasPressedThisFrame) PressDigit(0);
+        if (kb.digit1Key.wasPressedThisFrame) PressDigit(1);
+        if (kb.digit2Key.wasPressedThisFrame) PressDigit(2);
+        if (kb.digit3Key.wasPressedThisFrame) PressDigit(3);
+        if (kb.digit4Key.wasPressedThisFrame) PressDigit(4);
+        if (kb.digit5Key.wasPressedThisFrame) PressDigit(5);
+        if (kb.digit6Key.wasPressedThisFrame) PressDigit(6);
+        if (kb.digit7Key.wasPressedThisFrame) PressDigit(7);
+        if (kb.digit8Key.wasPressedThisFrame) PressDigit(8);
+        if (kb.digit9Key.wasPressedThisFrame) PressDigit(9);
+        if (kb.backspaceKey.wasPressedThisFrame) ClearCode();
+        if (kb.enterKey.wasPressedThisFrame) SubmitCode();
     }
 
-    void PressDigit(int d)
+    public bool IsSolved()
     {
-        PuzzleManager.Deselect();
-        if (busy || solved) return;
-        if (entered.Length >= PuzzleManager.Instance.code.Length) return;
-
-        entered += d;
-        PuzzleManager.Instance.PlaySound(PuzzleManager.Instance.clickSound);
-        Refresh();
+        return solved;
     }
 
-    void Clear()
+    public void Use()
     {
-        PuzzleManager.Deselect();
-        if (busy || solved) return;
-        entered = "";
-        Refresh();
+        typedCode = "";
+        UpdateDisplay();
+        puzzleManager.OpenPanel(panel);
     }
 
-    void Submit()
-    {
-        PuzzleManager.Deselect();
-        if (busy || solved) return;
-        PuzzleManager pm = PuzzleManager.Instance;
+    void Press0() { PressDigit(0); }
+    void Press1() { PressDigit(1); }
+    void Press2() { PressDigit(2); }
+    void Press3() { PressDigit(3); }
+    void Press4() { PressDigit(4); }
+    void Press5() { PressDigit(5); }
+    void Press6() { PressDigit(6); }
+    void Press7() { PressDigit(7); }
+    void Press8() { PressDigit(8); }
+    void Press9() { PressDigit(9); }
 
-        if (pm.IsCodeCorrect(entered))
+    void PressDigit(int number)
+    {
+        puzzleManager.ClearButtonSelection();
+        if (solved || showingWrong)
+        {
+            return;
+        }
+        if (typedCode.Length >= puzzleManager.code.Length)
+        {
+            return; // already typed enough numbers
+        }
+
+        typedCode = typedCode + number;
+        puzzleManager.PlaySound(puzzleManager.clickSound);
+        UpdateDisplay();
+    }
+
+    void ClearCode()
+    {
+        puzzleManager.ClearButtonSelection();
+        if (solved || showingWrong)
+        {
+            return;
+        }
+
+        typedCode = "";
+        UpdateDisplay();
+    }
+
+    void SubmitCode()
+    {
+        puzzleManager.ClearButtonSelection();
+        if (solved || showingWrong)
+        {
+            return;
+        }
+
+        if (puzzleManager.CheckCode(typedCode))
         {
             solved = true;
-            if (displayText != null) displayText.text = "OPEN";
-            StartCoroutine(Success());
+            displayText.text = "OPEN";
+            Invoke("OpenDoor", 1f);
         }
         else
         {
-            pm.PlaySound(pm.wrongSound);
-            StartCoroutine(Wrong());
+            showingWrong = true;
+            displayText.text = "WRONG";
+            puzzleManager.WrongAnswer();
+            Invoke("ResetAfterWrong", 1f);
         }
     }
 
-    // shows "3 7 _" style
-    void Refresh()
+    void ResetAfterWrong()
     {
-        if (displayText == null) return;
-        int length = PuzzleManager.Instance.code.Length;
-        string s = "";
-        for (int i = 0; i < length; i++)
-            s += (i < entered.Length ? entered[i].ToString() : "_") + " ";
-        displayText.text = s.Trim();
+        showingWrong = false;
+        typedCode = "";
+        UpdateDisplay();
     }
 
-    IEnumerator Wrong()
+    // shows what you typed, like "3 7 _"
+    void UpdateDisplay()
     {
-        busy = true;
-        if (displayText != null) displayText.text = "WRONG";
-        yield return new WaitForSeconds(1f);
-        entered = "";
-        busy = false;
-        Refresh();
-    }
-
-    IEnumerator Success()
-    {
-        yield return new WaitForSeconds(1f);
-        PuzzleManager.Instance.ClosePanel();
-
-        if (doorToOpen != null) doorToOpen.Open();
-        onSolved.Invoke();
-
-        if (!string.IsNullOrEmpty(sceneToLoad))
+        string text = "";
+        for (int i = 0; i < puzzleManager.code.Length; i++)
         {
-            yield return new WaitForSeconds(sceneLoadDelay);
-            SceneManager.LoadScene(sceneToLoad);
+            if (i < typedCode.Length)
+            {
+                text = text + typedCode[i] + " ";
+            }
+            else
+            {
+                text = text + "_ ";
+            }
         }
+        displayText.text = text;
+    }
+
+    void OpenDoor()
+    {
+        puzzleManager.ClosePanel();
+
+        if (doorToOpen != null)
+        {
+            doorToOpen.Open();
+        }
+        puzzleManager.Escaped();
+
+        if (sceneToLoad != "")
+        {
+            Invoke("LoadNextScene", sceneLoadDelay);
+        }
+    }
+
+    void LoadNextScene()
+    {
+        SceneManager.LoadScene(sceneToLoad);
     }
 }

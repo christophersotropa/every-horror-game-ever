@@ -1,60 +1,51 @@
-using System.Collections;
 using UnityEngine;
 
-// One button for the SequencePuzzle. Pushes in and flashes when pressed.
-public class SequenceButton : PuzzleInteractable
+// one of the buttons for the SequencePuzzle. pushes in and flashes a color when pressed
+public class SequenceButton : MonoBehaviour
 {
+    public string prompt = "Press button";
     public SequencePuzzle puzzle;
 
-    [Tooltip("How far it pushes in. Make it negative if it pops OUT instead of in.")]
+    // how far it pushes in (make it negative if it pops OUT instead)
     public float pushDepth = 0.03f;
 
-    Renderer rend;
-    Color baseColor;
-    Vector3 restPosition;
+    private Renderer rend;
+    private Color normalColor;
+    private Vector3 startPosition;
 
-    void Reset()
-    {
-        prompt = "Press button";
-    }
-
-    void Awake()
+    void Start()
     {
         rend = GetComponent<Renderer>();
-        if (rend != null) baseColor = rend.material.color;
-        restPosition = transform.localPosition;
+        normalColor = rend.material.color;
+        startPosition = transform.localPosition;
     }
 
-    public override bool CanInteract => puzzle != null && !puzzle.Solved;
-
-    public override void Interact()
+    public void Use()
     {
-        puzzle.Press(this);
+        puzzle.ButtonPressed(this);
     }
 
-    public void Flash(Color c)
+    // push in + change color, then go back to normal after 0.3 seconds
+    public void Flash(Color color)
     {
-        StopAllCoroutines();
-        StartCoroutine(FlashRoutine(c));
+        rend.material.color = color;
+        transform.localPosition = startPosition + new Vector3(0, 0, pushDepth);
+
+        CancelInvoke("ResetButton");
+        Invoke("ResetButton", 0.3f);
     }
 
-    public void SetColor(Color c)
+    void ResetButton()
     {
-        StopAllCoroutines();
-        transform.localPosition = restPosition;
-        baseColor = c;
-        if (rend != null) rend.material.color = c;
+        rend.material.color = normalColor;
+        transform.localPosition = startPosition;
     }
 
-    IEnumerator FlashRoutine(Color c)
+    // changes the button's color for good (green when the puzzle is solved)
+    public void SetColor(Color color)
     {
-        // push in a little along the button's blue (Z) arrow, flash, then pop back out
-        transform.localPosition = restPosition + transform.localRotation * Vector3.forward * pushDepth;
-        if (rend != null) rend.material.color = c;
-
-        yield return new WaitForSeconds(0.3f);
-
-        transform.localPosition = restPosition;
-        if (rend != null) rend.material.color = baseColor;
+        CancelInvoke("ResetButton");
+        normalColor = color;
+        ResetButton();
     }
 }

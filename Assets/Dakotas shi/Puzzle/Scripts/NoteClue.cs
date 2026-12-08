@@ -1,24 +1,30 @@
 using UnityEngine;
 
-// A note you can read. It can just be a hint, or it can hand you a digit.
-public class NoteClue : PuzzleInteractable
+// a note you can read. it can just be a hint, or it can give you a number
+public class NoteClue : MonoBehaviour
 {
+    public string prompt = "Read note";
+
     [TextArea(3, 10)]
     public string noteText = "Write the note here.";
 
-    [Tooltip("Which digit of the code this note gives you (0 = first). -1 = it's just a hint.")]
+    // which number of the code this note gives you (0 = first number). -1 = just a hint
     public int revealsDigit = -1;
 
-    void Reset()
+    private PuzzleManager puzzleManager;
+
+    void Start()
     {
-        prompt = "Read note";
+        puzzleManager = FindAnyObjectByType<PuzzleManager>();
     }
 
-    public override void Interact()
+    public void Use()
     {
-        PuzzleManager pm = PuzzleManager.Instance;
-        pm.ShowNote(noteText);
+        puzzleManager.ShowNote(noteText);
+
         if (revealsDigit >= 0)
-            pm.RevealDigit(revealsDigit);
+        {
+            puzzleManager.RevealDigit(revealsDigit);
+        }
     }
 }

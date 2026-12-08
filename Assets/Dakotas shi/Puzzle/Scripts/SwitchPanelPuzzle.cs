@@ -1,94 +1,110 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
-// The fuse box: opens an on-screen panel with switches you click ON/OFF.
-// Match the solution pattern and you get a digit.
-public class SwitchPanelPuzzle : PuzzleInteractable
+// the fuse box: 4 switches on screen you click ON and OFF
+// match the right pattern and you get a number
+public class SwitchPanelPuzzle : MonoBehaviour
 {
-    [Tooltip("Which digit of the code this gives you (0 = first)")]
+    public string prompt = "Open fuse box";
+
+    // which number of the code this gives you (0 = first number)
     public int revealsDigit = 1;
 
-    [Tooltip("The right pattern. Checked = ON. Needs one entry per switch.")]
+    // the right pattern (checked = ON)
     public bool[] solution = { true, false, true, true };
 
-    [Header("UI (the builder fills these in)")]
+    // UI
     public GameObject panel;
     public Button[] switchButtons;
     public Text statusText;
 
-    [Header("Look")]
     public Color onColor = new Color(0.3f, 0.8f, 0.3f);
     public Color offColor = new Color(0.35f, 0.1f, 0.1f);
 
-    [Header("Extra stuff to happen when solved (lights on, door, sound...)")]
-    public UnityEvent onSolved;
+    private bool[] switchIsOn = new bool[4];
+    private bool solved = false;
+    private PuzzleManager puzzleManager;
 
-    bool[] state;
-    bool solved;
-
-    void Reset()
+    void Start()
     {
-        prompt = "Open fuse box";
+        puzzleManager = FindAnyObjectByType<PuzzleManager>();
+
+        switchButtons[0].onClick.AddListener(Switch1);
+        switchButtons[1].onClick.AddListener(Switch2);
+        switchButtons[2].onClick.AddListener(Switch3);
+        switchButtons[3].onClick.AddListener(Switch4);
+
+        panel.SetActive(false);
+        UpdateSwitches();
     }
 
-    void Awake()
+    public bool IsSolved()
     {
-        if (switchButtons == null) switchButtons = new Button[0];
-        state = new bool[switchButtons.Length];
-        for (int i = 0; i < switchButtons.Length; i++)
+        return solved;
+    }
+
+    public void Use()
+    {
+        puzzleManager.OpenPanel(panel);
+    }
+
+    void Switch1() { FlipSwitch(0); }
+    void Switch2() { FlipSwitch(1); }
+    void Switch3() { FlipSwitch(2); }
+    void Switch4() { FlipSwitch(3); }
+
+    void FlipSwitch(int number)
+    {
+        puzzleManager.ClearButtonSelection();
+        if (solved)
         {
-            int index = i; // copy needed so each button remembers its own number
-            switchButtons[i].onClick.AddListener(() => Flip(index));
+            return;
         }
-        if (panel != null) panel.SetActive(false);
-        Refresh();
+
+        switchIsOn[number] = !switchIsOn[number];
+        puzzleManager.PlaySound(puzzleManager.clickSound);
+        UpdateSwitches();
+        CheckSolution();
     }
 
-    public override bool CanInteract => !solved;
-
-    public override void Interact()
+    // changes each switch's text and color to show ON or OFF
+    void UpdateSwitches()
     {
-        PuzzleManager.Instance.OpenPanel(panel);
-    }
-
-    void Flip(int i)
-    {
-        PuzzleManager.Deselect();
-        if (solved) return;
-        state[i] = !state[i];
-        PuzzleManager.Instance.PlaySound(PuzzleManager.Instance.clickSound);
-        Refresh();
-        Check();
-    }
-
-    void Refresh()
-    {
-        for (int i = 0; i < switchButtons.Length; i++)
+        for (int i = 0; i < 4; i++)
         {
             Text label = switchButtons[i].GetComponentInChildren<Text>();
-            if (label != null) label.text = (i + 1) + "\n" + (state[i] ? "ON" : "OFF");
-            switchButtons[i].image.color = state[i] ? onColor : offColor;
+
+            if (switchIsOn[i])
+            {
+                label.text = (i + 1) + "\nON";
+                switchButtons[i].image.color = onColor;
+            }
+            else
+            {
+                label.text = (i + 1) + "\nOFF";
+                switchButtons[i].image.color = offColor;
+            }
         }
     }
 
-    void Check()
+    void CheckSolution()
     {
-        int count = Mathf.Min(state.Length, solution.Length);
-        for (int i = 0; i < count; i++)
-            if (state[i] != solution[i]) return;
+        for (int i = 0; i < 4; i++)
+        {
+            if (switchIsOn[i] != solution[i])
+            {
+                return; // something doesn't match yet
+            }
+        }
 
         solved = true;
-        if (statusText != null) statusText.text = "POWER RESTORED";
-        StartCoroutine(Finish());
+        statusText.text = "POWER RESTORED";
+        Invoke("Finish", 1f);
     }
 
-    IEnumerator Finish()
+    void Finish()
     {
-        yield return new WaitForSeconds(1f);
-        PuzzleManager.Instance.ClosePanel();
-        PuzzleManager.Instance.RevealDigit(revealsDigit);
-        onSolved.Invoke();
+        puzzleManager.ClosePanel();
+        puzzleManager.RevealDigit(revealsDigit);
     }
 }
