@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class Flashlight : MonoBehaviour
+public class FlashlightEnabler : MonoBehaviour
 {
     public Light flashlight;
 
