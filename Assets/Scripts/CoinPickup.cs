@@ -13,7 +13,7 @@ public class CoinPickup : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            GameManager.Instance.AddCoin();
+            GameManagerTwo.Instance.AddCoin();
             Destroy(gameObject);
         }
     }

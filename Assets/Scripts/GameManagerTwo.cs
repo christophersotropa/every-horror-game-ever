@@ -1,9 +1,9 @@
 using UnityEngine;
 using TMPro;
 
-public class GameManager : MonoBehaviour
+public class GameManagerTwo : MonoBehaviour
 {
-    public static GameManager Instance;
+    public static GameManagerTwo Instance;
 
     public int coinsNeeded = 5;
     public TextMeshProUGUI coinText;
