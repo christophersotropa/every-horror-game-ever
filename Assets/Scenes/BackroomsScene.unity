@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   valves:
-  - {fileID: 1156586611}
+  - {fileID: 333816123}
   - {fileID: 712844838}
   - {fileID: 1550798117}
   finalRenderer: {fileID: 0}
@@ -3502,7 +3502,7 @@ MonoBehaviour:
   puzzle: {fileID: 4415243}
   renderers: []
   glowLight: {fileID: 1892007880}
-  nextSceneName: Level2
+  nextSceneName: Dakotas_Scene
   loadDelay: 0.5
   reach: 3.5
   lockedColor: {r: 0.8, g: 0.15, b: 0.15, a: 1}
