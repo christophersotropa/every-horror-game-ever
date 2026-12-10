@@ -3,22 +3,21 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// the final lock: a keypad on screen. type the code and press ENT
-// you can click the buttons or type with your number keys
+
 public class KeypadPuzzle : MonoBehaviour
 {
     public string prompt = "Use keypad";
 
-    // UI
+    
     public GameObject panel;
-    public Button[] digitButtons; // slot 0 = the "0" button, slot 1 = "1", and so on
+    public Button[] digitButtons; 
     public Button clearButton;
     public Button enterButton;
     public Text displayText;
 
-    // what happens when the code is right
+    
     public PuzzleDoor doorToOpen;
-    public string sceneToLoad = ""; // leave empty to stay in this scene
+    public string sceneToLoad = ""; 
     public float sceneLoadDelay = 3f;
 
     private string typedCode = "";
@@ -48,7 +47,7 @@ public class KeypadPuzzle : MonoBehaviour
 
     void Update()
     {
-        // typing with the keyboard, only while the keypad is open
+         
         if (!panel.activeSelf || Keyboard.current == null)
         {
             return;
@@ -101,7 +100,7 @@ public class KeypadPuzzle : MonoBehaviour
         }
         if (typedCode.Length >= puzzleManager.code.Length)
         {
-            return; // already typed enough numbers
+            return; 
         }
 
         typedCode = typedCode + number;
@@ -151,7 +150,7 @@ public class KeypadPuzzle : MonoBehaviour
         UpdateDisplay();
     }
 
-    // shows what you typed, like "3 7 _"
+   
     void UpdateDisplay()
     {
         string text = "";

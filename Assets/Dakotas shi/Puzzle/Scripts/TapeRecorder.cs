@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// press E on it to play the tape (SawGameMaster shows the subtitles and starts the timer)
+
 public class TapeRecorder : MonoBehaviour
 {
     public string prompt = "Press play";

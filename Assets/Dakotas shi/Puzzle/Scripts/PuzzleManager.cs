@@ -5,20 +5,19 @@ using UnityEngine.EventSystems;
 
 public class PuzzleManager : MonoBehaviour
 {
-    // the escape code, one number per puzzle
+    
     public int[] code = { 3, 7, 1 };
 
-    // which numbers the player has found so far
+   
     private bool[] found;
 
-    // UI
+    
     public Text codeHudText;
     public Text messageText;
     public GameObject notePanel;
     public Text noteText;
 
-    // the player's movement script (First Person Controller), turned off while a puzzle is open
-    // if you leave it empty it finds it on the object tagged "Player"
+    
     public MonoBehaviour playerMovement;
 
     // sounds
@@ -31,7 +30,7 @@ public class PuzzleManager : MonoBehaviour
     private PuzzleInteractor interactor;
     private SawGameMaster gameMaster;
 
-    // which puzzle panel is open right now (null = none)
+    // which puzzle panel is open right now 
     private GameObject openPanel;
     private bool unfreezeNextFrame = false;
 
@@ -61,8 +60,7 @@ public class PuzzleManager : MonoBehaviour
 
     void Update()
     {
-        // turn the player back on one frame after closing a panel
-        // (so the same Escape press doesn't also reach the player script)
+        
         if (unfreezeNextFrame)
         {
             unfreezeNextFrame = false;
@@ -86,7 +84,7 @@ public class PuzzleManager : MonoBehaviour
         }
     }
 
-    // ---------- opening and closing puzzles ----------
+    
 
     public void OpenPanel(GameObject panel)
     {
@@ -143,7 +141,7 @@ public class PuzzleManager : MonoBehaviour
         OpenPanel(notePanel);
     }
 
-    // ---------- the code ----------
+    
 
     public void RevealDigit(int number)
     {
@@ -190,7 +188,7 @@ public class PuzzleManager : MonoBehaviour
         codeHudText.text = text;
     }
 
-    // ---------- messages, sounds, effects ----------
+    
 
     public void ShowMessage(string text, float seconds)
     {
@@ -206,7 +204,7 @@ public class PuzzleManager : MonoBehaviour
         }
     }
 
-    // called by the keypad and buttons when the player gets it wrong
+    
     public void WrongAnswer()
     {
         PlaySound(wrongSound);
@@ -216,7 +214,7 @@ public class PuzzleManager : MonoBehaviour
         }
     }
 
-    // called by the keypad when the door opens
+    
     public void Escaped()
     {
         if (gameMaster != null)
@@ -225,8 +223,7 @@ public class PuzzleManager : MonoBehaviour
         }
     }
 
-    // after you click a UI button Unity keeps it "selected", so pressing Enter would click it again.
-    // this un-selects it
+    
     public void ClearButtonSelection()
     {
         if (EventSystem.current != null)

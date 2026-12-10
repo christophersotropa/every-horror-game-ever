@@ -1,17 +1,16 @@
 using UnityEngine;
 
-// an old TV that's off at first, shows the Supervisor while the tape plays,
-// and turns back off when the tape is over
+
 public class TVScreen : MonoBehaviour
 {
-    // the screen (a Quad) and the picture to show on it
+    
     public Renderer screenRenderer;
     public Texture characterImage;
 
-    // optional: a point light in front of the screen so the TV lights up the room
+    
     public Light screenGlow;
 
-    // optional: sound that plays while the TV is on (like static)
+    
     public AudioSource tvSound;
 
     private SawGameMaster gameMaster;
@@ -34,7 +33,7 @@ public class TVScreen : MonoBehaviour
 
     void Update()
     {
-        // only switch when it changes, so the sound doesn't restart every frame
+        
         if (gameMaster.IsTapePlaying() && !isOn)
         {
             TurnOn();
