@@ -4380,7 +4380,13 @@ MonoBehaviour:
   tapeText: {fileID: 1092431923}
   fadeInTime: 3
   wakeUpLine: Ugh... my head. Where am I? ...Is that a tape recorder?
-  tapeSubtitles: []
+  tapeSubtitles:
+  - Hello, employee.
+  - For years you've ignored the safety manual. You've clocked in late. You've stolen from the break room fridge.
+  - Now... I want to play a game.
+  - The exit code is hidden in this warehouse. Find it and get out.
+  - Live or die. Make your choice.
+  - ...Also, this does not count as overtime.
   secondsPerLine: 4
   escapeLine: Game over.
   sfxSource: {fileID: 0}
