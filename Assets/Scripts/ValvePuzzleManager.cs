@@ -35,6 +35,7 @@ public class ValvePuzzleManager : MonoBehaviour
     void OnValveCompleted(Valve v)
     {
         completedCount++;
+        Debug.Log($"Valve done: {completedCount}/{valves.Length}", this);
         if (completedCount >= valves.Length)
         {
             SetFinalLight(true);

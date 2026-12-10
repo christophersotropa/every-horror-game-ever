@@ -102,16 +102,18 @@ public class ExitDoor : MonoBehaviour
 
     void SetGlow(Color c, float strength)
     {
+        c.a = 1f;
+
         foreach (var r in renderers)
         {
             if (r == null) continue;
-            Material m = r.material; // instance, so other objects aren't affected
-            m.EnableKeyword("_EMISSION");
-            m.SetColor(EmissionId, c * strength);
-            if (strength > 0f)
+
+            // r.materials covers doors with several materials; r.material only touches the first
+            Material[] mats = r.materials;
+            foreach (var m in mats)
             {
-                if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, c);
-                if (m.HasProperty(ColorId)) m.SetColor(ColorId, c);
+                m.EnableKeyword("_EMISSION");
+                m.SetColor(EmissionId, c * strength);
             }
         }
 
