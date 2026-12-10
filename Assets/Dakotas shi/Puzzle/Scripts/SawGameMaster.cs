@@ -61,6 +61,7 @@ public class SawGameMaster : MonoBehaviour
     private float shakeAmount = 0f;
 
     // tape
+    private bool tapeStarted = false;
     private bool tapePlaying = false;
     private int currentLine = 0;
     private float lineTimer = 0f;
@@ -189,10 +190,22 @@ public class SawGameMaster : MonoBehaviour
     public void PlayTape()
     {
         PlaySound(tapeClickSound);
+        tapeStarted = true;
         tapePlaying = true;
         currentLine = 0;
         tapeText.text = tapeSubtitles[0];
         lineTimer = secondsPerLine;
+    }
+
+    // the TV checks these
+    public bool HasTapeStarted()
+    {
+        return tapeStarted;
+    }
+
+    public bool IsTapePlaying()
+    {
+        return tapePlaying;
     }
 
     void UpdateTape()
