@@ -3,27 +3,15 @@ using UnityEngine.SceneManagement;
 
 public class DakotaSceneSwitch : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    // must match the scene file name exactly
+    public string sceneName = "new swer for nelson to do whatever";
 
-    // Update is called once per frame
-    void Update()
+    void OnTriggerEnter(Collider other)
     {
-        
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.CompareTag("Wall"))
+        if (other.CompareTag("Player"))
         {
-            Debug.Log("Collision Detected");
-            //SceneManager.LoadScene("new swer for nelson to do whatever");
+            Debug.Log("Collision");
+            SceneManager.LoadScene(sceneName);
         }
     }
-
 }
-
-

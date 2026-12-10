@@ -1,16 +1,15 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// the fuse box: 4 switches on screen you click ON and OFF
-// match the right pattern and you get a number
+
 public class SwitchPanelPuzzle : MonoBehaviour
 {
     public string prompt = "Open fuse box";
 
-    // which number of the code this gives you (0 = first number)
+    
     public int revealsDigit = 1;
 
-    // the right pattern (checked = ON)
+    
     public bool[] solution = { true, false, true, true };
 
     // UI
@@ -67,7 +66,7 @@ public class SwitchPanelPuzzle : MonoBehaviour
         CheckSolution();
     }
 
-    // changes each switch's text and color to show ON or OFF
+    
     void UpdateSwitches()
     {
         for (int i = 0; i < 4; i++)
@@ -93,7 +92,7 @@ public class SwitchPanelPuzzle : MonoBehaviour
         {
             if (switchIsOn[i] != solution[i])
             {
-                return; // something doesn't match yet
+                return; 
             }
         }
 

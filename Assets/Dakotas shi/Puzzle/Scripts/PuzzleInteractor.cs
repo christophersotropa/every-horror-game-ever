@@ -2,9 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
-// goes on the player's camera
-// shoots a ray out of the middle of the screen, and if it hits a puzzle object
-// it shows "[E] ..." and pressing E (or left click) uses it
+
 public class PuzzleInteractor : MonoBehaviour
 {
     public float interactDistance = 3f;
@@ -29,8 +27,7 @@ public class PuzzleInteractor : MonoBehaviour
                 pressed = true;
             }
 
-            // check what kind of puzzle object we're looking at
-            // (GetComponentInParent checks the object AND its parents, in case the collider is on a child mesh)
+            
 
             NoteClue note = thing.GetComponentInParent<NoteClue>();
             if (note != null)
@@ -74,7 +71,7 @@ public class PuzzleInteractor : MonoBehaviour
         }
     }
 
-    // clear the prompt when this script gets turned off (while a puzzle is open)
+    
     void OnDisable()
     {
         if (promptText != null)

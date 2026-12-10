@@ -1,16 +1,16 @@
 using UnityEngine;
 
-// makes a light (and its glowing tube) randomly flicker like a dying fluorescent light
+
 public class SawLightFlicker : MonoBehaviour
 {
-    // how long it stays steady between flickers (random between these)
+    
     public float minSteadyTime = 0.5f;
     public float maxSteadyTime = 4f;
 
     // most quick blinks in one flicker
     public int maxBlinks = 4;
 
-    // optional: the glowing tube, so it blinks with the light
+    
     public Renderer tubeRenderer;
 
     private Light myLight;
@@ -53,11 +53,11 @@ public class SawLightFlicker : MonoBehaviour
 
             if (blinksLeft > 0)
             {
-                timer = Random.Range(0.03f, 0.15f); // quick, another blink is coming
+                timer = Random.Range(0.03f, 0.15f); 
             }
             else
             {
-                timer = Random.Range(minSteadyTime, maxSteadyTime); // done, stay steady for a while
+                timer = Random.Range(minSteadyTime, maxSteadyTime); 
             }
         }
         else

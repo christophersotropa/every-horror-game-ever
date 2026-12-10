@@ -1,16 +1,15 @@
 using UnityEngine;
 
-// press the buttons on the wall in the right order to get a number
-// wrong button = start over
+
 public class SequencePuzzle : MonoBehaviour
 {
-    // which number of the code this gives you (0 = first number)
+    
     public int revealsDigit = 2;
 
-    // drag the buttons in here in the RIGHT order
+    
     public SequenceButton[] correctOrder;
 
-    private int nextButton = 0; // which button in the order we're waiting for
+    private int nextButton = 0; 
     private bool solved = false;
     private PuzzleManager puzzleManager;
 
@@ -24,7 +23,7 @@ public class SequencePuzzle : MonoBehaviour
         return solved;
     }
 
-    // the buttons call this when they get pressed
+   
     public void ButtonPressed(SequenceButton button)
     {
         if (solved)
@@ -34,7 +33,7 @@ public class SequencePuzzle : MonoBehaviour
 
         if (button == correctOrder[nextButton])
         {
-            // right button
+            
             nextButton++;
             button.Flash(Color.white);
             puzzleManager.PlaySound(puzzleManager.clickSound);
@@ -51,7 +50,7 @@ public class SequencePuzzle : MonoBehaviour
         }
         else
         {
-            // wrong button, start over
+          
             nextButton = 0;
             for (int i = 0; i < correctOrder.Length; i++)
             {
