@@ -3473,7 +3473,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1260, y: -740}
+  m_AnchoredPosition: {x: 424, y: -20}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &517757234
@@ -3485,7 +3485,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 517757232}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd976368840394b698f6433d83158af1, type: 3}
+  m_Script: {fileID: 11500000, guid: e571c6092058aed47b36904a11bd5d9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coinsNeeded: 5
@@ -7907,7 +7907,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89619dd78f8914cac98bb05c526bf35b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  flashlight: {fileID: 972102235}
 --- !u!1 &973703795
 GameObject:
   m_ObjectHideFlags: 0
@@ -10655,7 +10654,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1280, y: -719.9999}
+  m_AnchoredPosition: {x: 270, y: -417}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1254089598
@@ -14421,7 +14420,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1570003238}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd976368840394b698f6433d83158af1, type: 3}
+  m_Script: {fileID: 11500000, guid: e571c6092058aed47b36904a11bd5d9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   coinsNeeded: 5
@@ -14494,6 +14493,10 @@ PrefabInstance:
     - target: {fileID: 8997996947095583982, guid: c5efc39a8aaf6e64ea40e9ad573e9b47, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8997996947095583982, guid: c5efc39a8aaf6e64ea40e9ad573e9b47, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
