@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
-public class FirstPersonControllerDakota : MonoBehaviour
+public class FirstPersonController : MonoBehaviour
 {
     [Header("References")]
     public Transform cameraTransform;
