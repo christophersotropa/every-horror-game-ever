@@ -14532,8 +14532,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NelsonSceneChange
   fadeImage: {fileID: 1569825296}
-  sceneName: new swer for nelson to do whatever
-  delay: 3
+  sceneName: Chimwe
+  delay: 2
   fadeTime: 2
 --- !u!1001 &1591227723
 PrefabInstance:
